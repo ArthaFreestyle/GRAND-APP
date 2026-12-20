@@ -61,6 +61,7 @@ import {
   type RamahTypeName,
   scoreTone,
   type RamahTileToneName,
+  ramahInputType,
 } from '@/constants/theme-ramah';
 import { useReduceMotion } from '@/hooks/use-reduce-motion';
 
@@ -1174,7 +1175,10 @@ export function RamahTile({
       </View>
       {/* Two lines allowed and never truncated: the guide is explicit that a
           tile label wraps rather than becoming "Penerimaan…". */}
-      <Text style={[styles.tileLabel, disabled && { color: C.textDisabled }]} numberOfLines={2}>
+      <Text
+        style={[styles.tileLabel, disabled && { color: C.textDisabled }]}
+        numberOfLines={2}
+        maxFontSizeMultiplier={1.2}>
         {label}
       </Text>
     </Pressable>
@@ -1804,7 +1808,7 @@ const styles = StyleSheet.create({
     borderColor: C.borderStrong,
     borderRadius: R.field,
   },
-  searchInput: { flex: 1, minWidth: 0, padding: 0, ...T.bodyModerate, color: C.textTitle },
+  searchInput: { flex: 1, minWidth: 0, padding: 0, ...ramahInputType('bodyModerate'), color: C.textTitle },
 
   chip: {
     height: L.controlHSm,
@@ -1952,7 +1956,16 @@ const styles = StyleSheet.create({
   // Centred by the pill's own `justifyContent`, not by a line height stretched
   // to the pill's height — the bundle's 16 stays on the grid.
   tileBadgeText: { ...T.caption, color: C.white },
-  tileLabel: { ...T.caption, color: C.textTitle, textAlign: 'center' },
+  // The label takes back the gutter the art needs. On a 384pt phone a column is
+  // 81pt, and "Pembelian" with the system font one notch up is wider than the 73
+  // left inside the padding, so it broke mid-word. A single word cannot wrap
+  // anywhere else, which is also why its growth is capped at 1.2.
+  tileLabel: {
+    ...T.caption,
+    color: C.textTitle,
+    textAlign: 'center',
+    marginHorizontal: -L.tileGapX / 2,
+  },
   // The system's one dimming value, shared by a disabled tile and a muted stack
   // row. Not a colour change: a 3D render is never recoloured, only dimmed.
   tileOff: { opacity: 0.55 },
@@ -2038,11 +2051,12 @@ const styles = StyleSheet.create({
   },
   // `minHeight` rather than `height`, so a raised system font size grows the
   // row instead of clipping the value inside it.
-  fieldInput: { flex: 1, minWidth: 0, padding: 0, minHeight: T.titleSmall.lineHeight, ...T.titleSmall, color: C.textTitle },
-  // Three lines of the 23pt value, then it scrolls. `maxHeight` rather than a
+  fieldInput: { flex: 1, minWidth: 0, padding: 0, minHeight: T.titleSmall.lineHeight, ...ramahInputType('titleSmall'), color: C.textTitle },
+  // Three lines of the value at the face's own height (about 32 with the system
+  // font one notch up), then it scrolls. `maxHeight` rather than a
   // fixed height so a one-line answer still sits on the line like every other
   // field on the screen.
-  fieldInputMulti: { maxHeight: T.titleSmall.lineHeight * 3 },
+  fieldInputMulti: { maxHeight: L.space8 * 3 },
   fieldPrefix: { ...T.titleSmall, color: C.textMuted, flexShrink: 0 },
   fieldHelper: { ...T.bodySmall, color: C.textBody },
   fieldError: { ...T.bodySmall, color: C.textDanger },

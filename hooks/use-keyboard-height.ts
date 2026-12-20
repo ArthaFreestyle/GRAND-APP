@@ -50,10 +50,8 @@
  *
  * It is 0 whenever the keyboard is closed, which is most of the time, so a
  * caller can treat it as "extra space needed at the bottom" with no branching.
- * A **docked** control should *replace* its safe-area bottom inset with this
- * value rather than adding to it: while the keyboard is up, the gesture bar it
- * was padding for is behind the keyboard, and paying for both leaves a visible
- * strip of page colour between the button and the keys.
+ * A **docked** control should go through `useDockPadding` below rather than use
+ * this directly: what the number is measured from differs per platform.
  */
 import { useEffect, useState } from 'react';
 import { Keyboard, Platform } from 'react-native';
@@ -79,14 +77,19 @@ export function useKeyboardHeight(): number {
 /**
  * The bottom padding a docked control should use, keyboard included.
  *
- * The two values are alternatives, never a sum. `insets.bottom` exists to keep a
- * button clear of the gesture bar; once the keyboard is open that bar is behind
- * the keyboard, so adding both pushes the button up by a strip of nothing.
+ * **On iOS the two are alternatives, on Android they are a sum.** iOS reports the
+ * keyboard from the bottom of the screen, so the home indicator is already inside
+ * the number. React Native's Android side reports `ime - systemBars`
+ * (`ReactRootView.checkForKeyboardEvents`), the part *above* the navigation bar,
+ * while this app draws edge to edge and measures from the very bottom. Using that
+ * number alone left every docked pill short by exactly the bar: a sliver under
+ * gesture navigation, most of the button under three-button navigation.
  *
  * `gap` is the control's own breathing room above the edge, and it is kept in
  * both cases — a pill flush against the top of the keyboard reads as clipped.
  */
 export function useDockPadding(insetBottom: number, gap: number): number {
   const keyboard = useKeyboardHeight();
-  return (keyboard > 0 ? keyboard : insetBottom) + gap;
+  if (keyboard === 0) return insetBottom + gap;
+  return (Platform.OS === 'android' ? keyboard + insetBottom : keyboard) + gap;
 }

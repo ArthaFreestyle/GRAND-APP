@@ -285,7 +285,7 @@ export default function PenerimaanSusulanListScreen() {
             <RamahSearchField
               value={query}
               onChangeText={setQuery}
-              placeholder="Cari nomor dokumen atau faktur asal"
+              placeholder="Cari nomor atau faktur asal"
             />
             {/* Horizontal rather than wrapped: five chips wrap to two rows on a
                 ~354pt phone, and a filter row that changes height as it is used
@@ -382,7 +382,7 @@ function SusulanCard({
           <Text style={styles.rowTitle} numberOfLines={1}>
             {row.namaSupplier || '—'}
           </Text>
-          <Text style={styles.rowSub} numberOfLines={1}>
+          <Text style={styles.rowSub} numberOfLines={2}>
             {`atas ${row.nomorPembelian || '—'} · ${formatTanggal(row.tanggal)}`}
           </Text>
         </View>

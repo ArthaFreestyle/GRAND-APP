@@ -180,7 +180,7 @@ export default function PendapatanScreen() {
           <Text style={styles.metricLabel}>Pendapatan hari ini</Text>
           {/* Guide §3: a metric's value is always `--text-title`, never toned —
               tone belongs to a chip or a note, never the bare figure. */}
-          <Text style={styles.metricValue}>
+          <Text style={[styles.metricValue, ppn > 0 ? null : styles.metricValueLast]}>
             {loading && !ini ? '—' : formatRupiah(omzet)}
           </Text>
           {ppn > 0 ? (
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.surfaceSunken },
   // Today's three figures are one group a `stack` apart; the seven-day list is
   // a different question and opens a group of its own.
-  content: { paddingHorizontal: L.gutter, paddingTop: L.space2, paddingBottom: L.space6, gap: L.stack },
+  content: { paddingHorizontal: L.gutter, paddingTop: L.space4, paddingBottom: L.space6, gap: L.stack },
   groupStart: { paddingTop: L.group - L.stack },
 
   title: { ...T.titleModerate, color: C.textTitle },
@@ -267,6 +267,8 @@ const styles = StyleSheet.create({
   },
   metricLabel: { ...T.caption, color: C.textBody, paddingHorizontal: L.cardPad, paddingTop: L.cardPad },
   metricValue: { ...T.titleLarge, color: C.textTitle, paddingHorizontal: L.cardPad, paddingTop: L.inline },
+  // With no PPN line under it the figure is the last thing above the card's foot.
+  metricValueLast: { paddingBottom: L.cardPad },
   metricSub: { ...T.bodySmall, color: C.textBody, paddingHorizontal: L.cardPad, paddingTop: L.inline, paddingBottom: L.cardPad },
   cardFoot: {
     flexDirection: 'row',

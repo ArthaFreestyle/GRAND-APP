@@ -249,7 +249,7 @@ function RuangOption({
         <Text style={styles.optionTitle} numberOfLines={1}>
           {ruang.nama}
         </Text>
-        <Text style={styles.optionSub} numberOfLines={1}>
+        <Text style={styles.optionSub} numberOfLines={2}>
           {beku
             ? `Sudah dihitung lewat ${ruang.nomorOpnameBeku}`
             : ruang.namaUnitKerja || 'Siap dihitung'}

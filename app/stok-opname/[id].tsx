@@ -84,6 +84,7 @@ import {
   RamahLayout as L,
   RamahRadius as R,
   RamahType as T,
+  ramahInputType,
 } from '@/constants/theme-ramah';
 import { useDockPadding } from '@/hooks/use-keyboard-height';
 import { messageOf } from '@/services/api';
@@ -321,7 +322,7 @@ export default function StokOpnameDetailScreen() {
           <View style={styles.controls}>
             <View style={styles.identity}>
               <View style={styles.identityHead}>
-                <Text style={styles.identityName} numberOfLines={1}>
+                <Text style={styles.identityName} numberOfLines={2}>
                   {doc.namaRuang || `Ruang #${doc.idRuang}`}
                 </Text>
                 <RamahBadge label={meta.label} tone={meta.tone} />
@@ -669,7 +670,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.surfacePage,
     textAlign: 'center',
     color: C.textTitle,
-    ...T.titleSmall,
+    ...ramahInputType('titleSmall'),
     paddingVertical: 0,
   },
   inputLocked: { backgroundColor: C.grey100, color: C.textBody },

@@ -70,6 +70,7 @@ import {
   RamahLayout as L,
   RamahRadius as R,
   RamahType as T,
+  ramahInputType,
 } from '@/constants/theme-ramah';
 import { decimalToNumber, numericToDecimal } from '@/services/decimal';
 import type { PembelianDoc } from '@/services/pembelian';
@@ -674,7 +675,7 @@ const styles = StyleSheet.create({
   qtyInput: {
     padding: 0,
     minHeight: T.titleSmall.lineHeight,
-    ...T.titleSmall,
+    ...ramahInputType('titleSmall'),
     color: C.textTitle,
     textAlign: 'center',
   },

@@ -108,6 +108,10 @@ export default function AdminLayout() {
         backgroundColor={C.white}
         tintColor={C.brandInk}
         iconColor={C.iconMuted}
+        // Android: Material hides the unselected labels past three tabs, and tints
+        // the selected pill from the system palette unless told otherwise.
+        labelVisibilityMode="labeled"
+        indicatorColor={C.brandTintSoft}
         labelStyle={{
           default: {
             fontSize: T.caption.fontSize,

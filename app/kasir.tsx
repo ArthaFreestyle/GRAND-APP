@@ -196,6 +196,7 @@ import {
   RamahMotion,
   RamahRadius as R,
   RamahType as T,
+  ramahInputType,
 } from '@/constants/theme-ramah';
 import { atLeast, useBreakpoint } from '@/hooks/use-breakpoint';
 import { messageOf } from '@/services/api';
@@ -441,7 +442,7 @@ export default function KasirScreen() {
    * is a runtime value like an inset, and a rotation does not itself cause the
    * render a one-shot read would be sampled in.
    */
-  const winH = useWindowDimensions().height;
+  const { width: winW, height: winH } = useWindowDimensions();
 
   /**
    * The three-column frame — **wide enough _and_ tall enough**, not
@@ -468,6 +469,19 @@ export default function KasirScreen() {
    * is what it could always hold.
    */
   const wide = atLeast(bp, 'large') && winH >= POS_COLUMNS_MIN_H;
+
+  /**
+   * A phone held sideways that the three columns do not fit: **two columns, not
+   * the portrait stack**.
+   *
+   * A Galaxy A52s turned over is 853 x 384, short of both gates above, so it got
+   * the portrait layout: a header and a docked cart that together want ~330pt,
+   * over a product list left with about 25. Width is what such a window has, so
+   * the cart moves beside the list, and the payment sheet puts its keypad beside
+   * the readout for the same reason. 600 is the `tablet` width class: under it
+   * two columns would each be narrower than a product row needs.
+   */
+  const side = !wide && winH < 500 && winW > winH && atLeast(bp, 'tablet');
 
   /**
    * The two heights on this screen that a short window cannot absorb.
@@ -1044,6 +1058,16 @@ export default function KasirScreen() {
     if (!wide) setSheetOpen(true);
   }
 
+  /**
+   * Swiping the payment sheet away is "back to the cart". Closing it without
+   * leaving the `bayar` stage made the next tap on a cart row reopen the payment
+   * instead of that row's quantity. A sale already being posted is left alone.
+   */
+  function tutupSheet() {
+    if (stage === 'bayar' && !jualBusy) batalBayar();
+    setSheetOpen(false);
+  }
+
   function batalBayar() {
     setStage('jual');
     setUang(0);
@@ -1396,6 +1420,9 @@ export default function KasirScreen() {
         // closes the keyboard on the first Enter and the next scan types into
         // nothing.
         blurOnSubmit={false}
+        // Landscape keyboards otherwise replace the whole screen with their own
+        // editor, hiding the results being searched.
+        disableFullscreenUI
         style={styles.searchInput}
       />
       {focus ? <Text style={styles.searchHint}>Enter untuk tambah</Text> : null}
@@ -1448,10 +1475,10 @@ export default function KasirScreen() {
           colors={[C.brand]}
         />
       }
-      // Only on the tablet: there the list runs to the bottom edge of the
+      // Only where nothing is docked under it: there the list runs to the bottom edge of the
       // window, while on the phone the docked cart sits under it and owns that
       // inset already.
-      contentContainerStyle={wide ? { paddingBottom: insets.bottom } : undefined}
+      contentContainerStyle={wide || side ? { paddingBottom: insets.bottom } : undefined}
       renderItem={({ item: { item, sat, harga, habis } }) => (
         <ProdukRow
           nama={item.nama}
@@ -1580,6 +1607,13 @@ export default function KasirScreen() {
         />
       ))}
     </View>
+  );
+
+  /** What is still owed, or what goes back: beside the methods, or in the readout when sideways. */
+  const kembaliText = (
+    <Text style={[styles.lineSub, kurang && { color: C.textDanger }]}>
+      {kurang ? `Kurang ${formatRupiah(total - uang)}` : `Kembali ${formatRupiah(kembali)}`}
+    </Text>
   );
 
   const menu = (
@@ -1831,30 +1865,34 @@ export default function KasirScreen() {
           <View style={styles.floatMenu}>{menu}</View>
         </View>
       ) : (
-        <View style={styles.phone}>
-          <View style={styles.phoneHead}>
-            <View style={styles.headRow}>
-              <Text style={styles.h3}>Kasir</Text>
-              <View style={styles.grow} />
-              <Text style={styles.nota} numberOfLines={1}>
-                {notaLabel}
-              </Text>
-              {menu}
+        <View style={[styles.phone, side && styles.phoneSide]}>
+          <View style={side ? styles.sideList : styles.phoneListWrap}>
+            <View style={[styles.phoneHead, side && styles.phoneHeadSide]}>
+              {side ? null : (
+                <View style={styles.headRow}>
+                  <Text style={styles.h3}>Kasir</Text>
+                  <View style={styles.grow} />
+                  <Text style={styles.nota} numberOfLines={1}>
+                    {notaLabel}
+                  </Text>
+                  {menu}
+                </View>
+              )}
+              <View style={styles.headRow}>
+                {searchField}
+                <RamahIconButton
+                  icon="maximize"
+                  label={focus ? 'Mode fokus aktif' : 'Mode fokus scanner'}
+                  variant={focus ? 'solid' : 'outline'}
+                  size={36}
+                  onPress={toggleFocus}
+                />
+              </View>
+              {scanBanner}
             </View>
-            <View style={styles.headRow}>
-              {searchField}
-              <RamahIconButton
-                icon="maximize"
-                label={focus ? 'Mode fokus aktif' : 'Mode fokus scanner'}
-                variant={focus ? 'solid' : 'outline'}
-                size={36}
-                onPress={toggleFocus}
-              />
-            </View>
-            {scanBanner}
-          </View>
 
-          {productList}
+            {productList}
+          </View>
 
           {/*
             The docked cart.
@@ -1867,17 +1905,26 @@ export default function KasirScreen() {
             `cartListMax` for why that spill is a dead pay button on Android
             rather than a cosmetic overflow.
           */}
-          <View style={styles.phoneCart}>
-            <View style={styles.phoneCartHead}>
+          <View style={[styles.phoneCart, side && styles.sideCart]}>
+            <View style={[styles.phoneCartHead, side && styles.headRow]}>
               <Text style={styles.lineName}>
                 {lines.length ? `Keranjang · ${lines.length} barang` : 'Keranjang'}
               </Text>
+              {side ? (
+                <>
+                  <View style={styles.grow} />
+                  <Text style={[styles.nota, styles.shrink]} numberOfLines={1}>
+                    {notaLabel}
+                  </Text>
+                  {menu}
+                </>
+              ) : null}
             </View>
             <ScrollView
-              style={[styles.phoneCartScroll, { maxHeight: cartListMax }]}
+              style={side ? styles.sideCartScroll : [styles.phoneCartScroll, { maxHeight: cartListMax }]}
               contentContainerStyle={styles.phoneCartPad}>
               {cartRows.length === 0 ? (
-                <Text style={styles.lineSub}>Ketuk barang di atas untuk menambahkannya.</Text>
+                <Text style={styles.lineSub}>{side ? 'Ketuk barang di kiri' : 'Ketuk barang di atas'} untuk menambahkannya.</Text>
               ) : (
                 cartRows.map(({ l, it, s, harga, sub: barisSub }) => (
                   <KeranjangRow
@@ -1918,59 +1965,63 @@ export default function KasirScreen() {
         own answer to 390pt: the same keys, the same quick-cash chips and the
         same satuan chips, over the cart it is editing.
       */}
-      <RamahSheet visible={!wide && sheetOpen} title={padContext} onClose={() => setSheetOpen(false)}>
-        <View style={styles.sheetBody}>
-          <View style={styles.padDisplayPhone}>
-            <Text style={[styles.padValuePhone, kurang && isBayar && { color: C.textDanger }]}>
-              {padValue}
-            </Text>
-          </View>
-
-          {isBayar ? (
-            <View style={styles.headRow}>
-              {metodeChips}
-              <View style={styles.grow} />
-              <Text style={[styles.lineSub, kurang && { color: C.textDanger }]}>
-                {kurang
-                  ? `Kurang ${formatRupiah(total - uang)}`
-                  : `Kembali ${formatRupiah(kembali)}`}
+      <RamahSheet visible={!wide && sheetOpen} title={padContext} onClose={tutupSheet}>
+        <View style={[styles.sheetBody, side && styles.sheetBodySide]}>
+          <View style={side ? styles.sheetSideLeft : styles.sheetStack}>
+            <View style={[styles.padDisplayPhone, side && styles.padDisplaySide]}>
+              {side && isBayar ? <View style={styles.shrink}>{kembaliText}</View> : null}
+              <Text numberOfLines={1} style={[side ? styles.padValueSide : styles.padValuePhone, kurang && isBayar && { color: C.textDanger }]}>
+                {padValue}
               </Text>
             </View>
-          ) : null}
 
-          {!isBayar && selRow && selRow.it.satuan.length > 1 ? (
-            <View style={styles.chipRow}>
-              {selRow.it.satuan.map((o) => (
-                <RamahChip
-                  key={o.idSatuan}
-                  label={`${o.nama} · ${formatRupiah(hargaOf(o))}`}
-                  selected={o.idSatuan === selRow.l.idSatuan}
-                  onPress={() => setSatuan(selRow.l.key, o.idSatuan)}
-                />
-              ))}
-            </View>
-          ) : null}
+            {isBayar ? (
+              <View style={styles.headRow}>
+                {metodeChips}
+                {side ? null : (
+                  <>
+                    <View style={styles.grow} />
+                    {kembaliText}
+                  </>
+                )}
+              </View>
+            ) : null}
 
-          {isBayar && !isQris ? cepatChips : null}
-          {!isQris || !isBayar ? keypad : null}
+            {!isBayar && selRow && selRow.it.satuan.length > 1 ? (
+              <View style={styles.chipRow}>
+                {selRow.it.satuan.map((o) => (
+                  <RamahChip
+                    key={o.idSatuan}
+                    label={`${o.nama} · ${formatRupiah(hargaOf(o))}`}
+                    selected={o.idSatuan === selRow.l.idSatuan}
+                    onPress={() => setSatuan(selRow.l.key, o.idSatuan)}
+                  />
+                ))}
+              </View>
+            ) : null}
 
-          {isBayar && isQris ? (
-            <View style={styles.qrisCard}>
-              <Text style={styles.lineName}>Tunjukkan QRIS ke pembeli</Text>
-              <Text style={styles.lineSub}>Nominal terkunci di {formatRupiah(total)}.</Text>
-            </View>
-          ) : null}
+            {isBayar && !isQris ? cepatChips : null}
+            {side || (isQris && isBayar) ? null : keypad}
 
-          {isBayar && jualErr ? <RamahInlineError message={jualErr} /> : null}
-          <RamahPrimaryButton
-            label={isBayar ? simpanLabel : 'Simpan jumlah'}
-            busy={isBayar && jualBusy}
-            disabled={isBayar && !isQris && uang < total}
-            onPress={() => (isBayar ? void selesai() : setSheetOpen(false))}
-          />
-          {isBayar ? (
-            <RamahTertiaryButton label="Kembali ke keranjang" height={48} onPress={batalBayar} />
-          ) : null}
+            {isBayar && isQris ? (
+              <View style={styles.qrisCard}>
+                <Text style={styles.lineName}>Tunjukkan QRIS ke pembeli</Text>
+                <Text style={styles.lineSub}>Nominal terkunci di {formatRupiah(total)}.</Text>
+              </View>
+            ) : null}
+
+            {isBayar && jualErr ? <RamahInlineError message={jualErr} /> : null}
+            <RamahPrimaryButton
+              label={isBayar ? simpanLabel : 'Simpan jumlah'}
+              busy={isBayar && jualBusy}
+              disabled={isBayar && !isQris && uang < total}
+              onPress={() => (isBayar ? void selesai() : setSheetOpen(false))}
+            />
+            {isBayar ? (
+              <RamahTertiaryButton label="Kembali ke keranjang" height={48} onPress={batalBayar} />
+            ) : null}
+          </View>
+          {side && !(isQris && isBayar) ? <View style={styles.sheetSideRight}>{keypad}</View> : null}
         </View>
       </RamahSheet>
 
@@ -2021,7 +2072,7 @@ export default function KasirScreen() {
                 <Text style={styles.lineSub}>Kembalian</Text>
                 <Text style={styles.kembaliValue}>{formatRupiah(kembali)}</Text>
               </View>
-              <View style={wide ? styles.suksesActionsWide : styles.suksesActions}>
+              <View style={wide || side ? styles.suksesActionsWide : styles.suksesActions}>
                 <View style={styles.grow}>
                   <RamahPrimaryButton label="Cetak struk" icon="printer" onPress={() => void cetak()} />
                 </View>
@@ -2459,7 +2510,7 @@ const styles = StyleSheet.create({
     borderRadius: R.field,
     backgroundColor: C.white,
     padding: 0,
-    ...T.titleSmall,
+    ...ramahInputType('titleSmall'),
     color: C.textTitle,
   },
   limit: { ...T.bodySmall, color: C.textDanger },
@@ -2503,7 +2554,7 @@ const styles = StyleSheet.create({
     borderColor: C.borderStrong,
     borderRadius: R.field,
   },
-  searchInput: { flex: 1, minWidth: 0, padding: 0, ...T.bodyModerate, color: C.textTitle },
+  searchInput: { flex: 1, minWidth: 0, padding: 0, ...ramahInputType('bodyModerate'), color: C.textTitle },
   searchHint: { ...T.bodySmall, color: C.brandInk },
   scanMsg: {
     flexDirection: 'row',
@@ -2615,6 +2666,16 @@ const styles = StyleSheet.create({
 
   // ---- phone: list over a docked cart ----
   phone: { flex: 1 },
+  phoneListWrap: { flex: 1 },
+
+  // ---- phone held sideways: list beside cart ----
+  phoneSide: { flexDirection: 'row' },
+  sideList: { flex: 11, minWidth: 0 },
+  // No title row: the search field is the head, and the menu and nota label move
+  // to the cart's. A row of chrome costs a whole product here.
+  phoneHeadSide: { paddingTop: L.space2, paddingBottom: L.space2 },
+  sideCart: { flex: 9, minWidth: 0 },
+  sideCartScroll: { flex: 1 },
   phoneHead: {
     paddingHorizontal: L.gutter,
     paddingTop: L.space3,
@@ -2660,7 +2721,22 @@ const styles = StyleSheet.create({
 
   // 12, not the 16 the grid also offers: `keyH` is sized from what a phone
   // sheet has left, and four gaps here are four key rows' worth of it.
-  sheetBody: { paddingHorizontal: L.gutter, paddingBottom: L.cardPad, gap: L.space3 },
+  sheetBody: { paddingHorizontal: L.gutter, paddingBottom: L.cardPad },
+  sheetStack: { gap: L.space3 },
+  // Sideways the sheet has ~270pt under its title: readout and buttons on one
+  // side, keys on the other, and both fit without scrolling.
+  sheetBodySide: { flexDirection: 'row', gap: L.space4 },
+  sheetSideLeft: { flex: 8, minWidth: 0, gap: L.space2 },
+  sheetSideRight: { flex: 7, minWidth: 0 },
+  // `auto` keeps the figure on the right when nothing shares the readout with it.
+  padValueSide: { ...T.titleModerate, color: C.textTitle, marginLeft: 'auto' },
+  padDisplaySide: {
+    height: 44,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: L.space2,
+  },
 
   // ---- success ----
   suksesRoot: {

@@ -260,6 +260,15 @@ export const RamahColors = {
  * face resolves, and it is the difference between "the fonts failed to load and
  * the app is plain but legible" and "every heading went thin".
  *
+ * **On Android the bold face must not say 700.** `expo-font` registers every
+ * file under the NORMAL style only, while React Native's `ReactFontManager`
+ * turns any weight of 700 or more into a lookup for the family's BOLD style.
+ * That slot is empty, so the lookup falls through to the platform font: every
+ * Title in the app was Roboto Bold beside Poppins body text, with no error.
+ * Anything under 700 resolves to the registered face, which is already the bold
+ * drawing, so 600 there changes which *lookup* runs and not how heavy the text
+ * is. iOS matches the face by name and keeps the true weight.
+ *
  * The names are exactly the export names of `@expo-google-fonts/poppins`, which
  * is what `app/_layout.tsx` hands to `useFonts`. Changing one here without
  * changing the load map there leaves a family nothing resolves — which falls
@@ -271,7 +280,10 @@ export const RamahWeight = {
   /** Aloha's Demi: a row's title, a button, a caption. */
   demi: { fontFamily: 'Poppins_600SemiBold', fontWeight: '600' },
   /** Aloha's Bold: every Title from Small up. */
-  bold: { fontFamily: 'Poppins_700Bold', fontWeight: '700' },
+  bold: {
+    fontFamily: 'Poppins_700Bold',
+    fontWeight: Platform.OS === 'android' ? '600' : '700',
+  },
 } as const satisfies Record<string, TextStyle>;
 
 /**
@@ -354,6 +366,19 @@ export const RamahType = {
 } as const satisfies Record<string, TextStyle>;
 
 export type RamahTypeName = keyof typeof RamahType;
+
+/**
+ * A type bundle for a `TextInput`: the same face and size, **without the line
+ * height**.
+ *
+ * Poppins draws about 1.4 times its size and the scale sets 1.2 to 1.33. A
+ * `Text` lets the overhang show; Android's `EditText` clips it, so every form
+ * value and placeholder lost the top of its letters. A field is not a paragraph
+ * and has no rhythm to keep, so the face's own height is the right one.
+ */
+export function ramahInputType(name: RamahTypeName): TextStyle {
+  return { ...RamahType[name], lineHeight: undefined, includeFontPadding: false };
+}
 
 /**
  * Spacing and the sizes of things (guide §2, §7; issue #31).

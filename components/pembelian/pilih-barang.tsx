@@ -87,6 +87,7 @@ import {
   RamahLayout as L,
   RamahRadius as R,
   RamahType as T,
+  ramahInputType,
 } from '@/constants/theme-ramah';
 import { messageOf, type Paged } from '@/services/api';
 import { listPosProducts, listStokMinimum } from '@/services/produk';
@@ -772,7 +773,7 @@ const styles = StyleSheet.create({
     backgroundColor: C.surfacePage,
     textAlign: 'center',
     color: C.textTitle,
-    ...T.titleTiny,
+    ...ramahInputType('titleTiny'),
     paddingVertical: 0,
   },
   stepLabel: { ...T.bodySmall, color: C.textBody },

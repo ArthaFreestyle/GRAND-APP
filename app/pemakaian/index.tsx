@@ -315,7 +315,7 @@ function PemakaianCard({
           <Text style={styles.rowTitle} numberOfLines={1}>
             {row.keperluan || row.nomor}
           </Text>
-          <Text style={styles.rowSub} numberOfLines={1}>
+          <Text style={styles.rowSub} numberOfLines={2}>
             {[row.namaPemohon, row.nomor, formatTanggal(row.tanggal)].filter(Boolean).join(' · ')}
           </Text>
         </View>

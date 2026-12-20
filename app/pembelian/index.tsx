@@ -401,7 +401,7 @@ export default function PembelianListScreen() {
             <RamahSearchField
               value={query}
               onChangeText={setQuery}
-              placeholder="Cari nomor dokumen atau no. faktur supplier"
+              placeholder="Cari nomor atau faktur pemasok"
             />
             {/* One row of status chips. The "kiriman" row is gone — its one
                 query anyone actually used, `KURANG`, is now the "Kiriman
@@ -537,7 +537,7 @@ function PembelianCard({
           <Text style={styles.rowTitle} numberOfLines={1}>
             {row.namaSupplier || '—'}
           </Text>
-          <Text style={styles.rowSub} numberOfLines={1}>
+          <Text style={styles.rowSub} numberOfLines={2}>
             {`${row.nomor} · ${formatTanggal(row.tanggal)}${
               row.noFakturSupplier ? ` · faktur ${row.noFakturSupplier}` : ''
             }`}
@@ -647,7 +647,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   needRow: { flexDirection: 'row', padding: L.cardPad, gap: L.metricGap },
-  needCell: { flex: 1, minWidth: 0, gap: L.inline },
+  // `space-between` keeps the three figures on one line when only some labels wrap.
+  needCell: { flex: 1, minWidth: 0, justifyContent: 'space-between', gap: L.inline },
   needCellDown: { opacity: 0.7 },
   needDivider: { width: 1, backgroundColor: C.borderHairline },
   needLabel: { ...T.bodySmall, color: C.textBody },

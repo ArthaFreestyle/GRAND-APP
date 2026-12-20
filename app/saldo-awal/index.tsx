@@ -310,7 +310,7 @@ function SaldoAwalCard({
           <Text style={styles.rowTitle} numberOfLines={1}>
             {row.namaRuang || `Ruang #${row.idRuang}`}
           </Text>
-          <Text style={styles.rowSub} numberOfLines={1}>
+          <Text style={styles.rowSub} numberOfLines={2}>
             {`${row.nomor} · ${formatTanggal(row.tanggal)}`}
           </Text>
         </View>

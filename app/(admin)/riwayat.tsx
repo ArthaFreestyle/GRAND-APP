@@ -388,7 +388,11 @@ function RiwayatRow({
           <Feather name="shopping-bag" size={RamahIcon.row} color={RamahTileTone.dokumen.ink} />
         </View>
         <View style={styles.grow}>
-          <Text style={styles.rowTitle} numberOfLines={1}>
+          {/* Cut in the middle: a nota number's tail is the only part that differs. */}
+          <Text
+            style={styles.rowTitle}
+            numberOfLines={1}
+            ellipsizeMode={row.namaPelanggan ? 'tail' : 'middle'}>
             {judul}
           </Text>
           <Text style={styles.rowSub} numberOfLines={1}>
@@ -460,7 +464,7 @@ const styles = StyleSheet.create({
   list: { flex: 1 },
   listContent: { paddingHorizontal: L.gutter, paddingBottom: L.space6 },
 
-  controls: { gap: L.stack, paddingTop: L.space1, paddingBottom: L.stack },
+  controls: { gap: L.stack, paddingTop: L.space4, paddingBottom: L.stack },
   title: { ...T.titleModerate, color: C.textTitle },
   chipRow: { gap: L.related, paddingRight: L.gutter },
 

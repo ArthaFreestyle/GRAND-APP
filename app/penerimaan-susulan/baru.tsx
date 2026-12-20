@@ -415,7 +415,7 @@ function FakturSheet({
         <RamahSearchField
           value={query}
           onChangeText={setQuery}
-          placeholder="Cari nomor dokumen atau faktur pemasok"
+          placeholder="Cari nomor atau faktur pemasok"
         />
         <RamahChip
           label="Termasuk yang kirimannya lengkap"

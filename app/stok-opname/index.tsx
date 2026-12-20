@@ -318,7 +318,7 @@ function OpnameRowCard({
           <Text style={styles.rowTitle} numberOfLines={1}>
             {row.namaRuang || `Ruang #${row.idRuang}`}
           </Text>
-          <Text style={styles.rowSub} numberOfLines={1}>
+          <Text style={styles.rowSub} numberOfLines={2}>
             {`${row.nomor} · dibuka ${formatTanggal(row.tglBuka)}`}
           </Text>
         </View>

@@ -249,7 +249,7 @@ This app targets **Expo SDK 57** (`expo ^57.0.21`, `expo-router ~57.0.20`, RN 0.
 
 `hooks/use-keyboard-height.ts` is the measurement, and it has two consumers:
 
-- **`useDockPadding(insets.bottom, gap)`** is what a docked control uses instead of `insets.bottom + gap`. The two values are **alternatives, never a sum** — while the keyboard is up, the gesture bar that inset pays for is itself behind the keyboard, and paying both lifts the button by a strip of nothing. Every docked green pill in `produk/` and `penerimaan-susulan/` uses it.
+- **`useDockPadding(insets.bottom, gap)`** is what a docked control uses instead of `insets.bottom + gap`. On iOS the two are alternatives; **on Android they are a sum**, because React Native reports the keyboard there as `ime - systemBars` while this app measures from the very bottom of the screen. Using the keyboard alone left every docked pill half covered under three-button navigation (found on a Galaxy A52s). Every docked green pill in `produk/` and `penerimaan-susulan/` uses it.
 - **`RamahSheet` does not use it.** It is the platform's own sheet now (see below), so the IME is handled by Compose and SwiftUI rather than by anything in this repo. Adding padding on top of what the OS is already doing would double-count it.
 
 `KeyboardAvoidingView` is deliberately not used anywhere, and `ModalShell`'s comment claiming "Android already resizes the window for the keyboard" is **wrong** — it is a pre-edge-to-edge leftover. That dialog is centred so it degrades less visibly, which is why nobody caught it.

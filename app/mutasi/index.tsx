@@ -312,7 +312,7 @@ function MutasiCard({
           <Text style={styles.rowTitle} numberOfLines={1}>
             {rute}
           </Text>
-          <Text style={styles.rowSub} numberOfLines={1}>
+          <Text style={styles.rowSub} numberOfLines={2}>
             {`${row.nomor} · ${antrean ? `sejak ${tanggal}` : tanggal}`}
           </Text>
         </View>

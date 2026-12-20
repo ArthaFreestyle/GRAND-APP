@@ -364,7 +364,7 @@ export default function ProfilScreen() {
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: C.surfaceSunken },
   grow: { flex: 1, minWidth: 0 },
-  content: { paddingHorizontal: L.gutter, paddingTop: L.space2, paddingBottom: L.space6, gap: L.stack },
+  content: { paddingHorizontal: L.gutter, paddingTop: L.space4, paddingBottom: L.space6, gap: L.stack },
 
   title: { ...T.titleModerate, color: C.textTitle },
 

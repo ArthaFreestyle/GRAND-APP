@@ -124,12 +124,13 @@ export interface RekapPresensiRow {
  */
 export const presensiBus = createRecordBus<PresensiRow>();
 
+// `tanggal` arrives as a full timestamp, and the screens split it on `-`.
 function toRow(p: ApiPresensi): PresensiRow {
   return {
     id: p.id ?? 0,
     idUser: p.id_user ?? 0,
     namaUser: p.nama_user ?? '',
-    tanggal: p.tanggal ?? '',
+    tanggal: (p.tanggal ?? '').slice(0, 10),
     shift: p.shift ?? 'PAGI',
     status: p.status ?? 'BUKA',
     jamMasuk: p.jam_masuk ?? '',
@@ -160,7 +161,7 @@ function toShift(s: ApiShiftHariIni | undefined, fallback: Shift): ShiftHariIni 
 
 function toHariIni(h: ApiHariIni): PresensiHariIni {
   return {
-    tanggal: h.tanggal ?? '',
+    tanggal: (h.tanggal ?? '').slice(0, 10),
     shiftSekarang: h.shift_sekarang ?? 'PAGI',
     pagi: toShift(h.pagi, 'PAGI'),
     malam: toShift(h.malam, 'MALAM'),

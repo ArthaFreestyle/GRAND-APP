@@ -1136,7 +1136,9 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   metricRow: { flexDirection: 'row', padding: L.cardPad },
-  metric: { flex: 1, minWidth: 0, gap: L.inline, paddingRight: L.metricGap },
+  // `space-between`: when one label wraps and its neighbour does not, the two
+  // figures still share a baseline.
+  metric: { flex: 1, minWidth: 0, justifyContent: 'space-between', gap: L.inline, paddingRight: L.metricGap },
   metricRight: { paddingRight: 0, paddingLeft: L.metricGap },
   metricDivider: { width: 1, backgroundColor: C.borderHairline },
   metricLabel: { ...T.bodySmall, color: C.textBody },
